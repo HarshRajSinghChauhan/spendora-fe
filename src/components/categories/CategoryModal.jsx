@@ -4,35 +4,23 @@ import React, { useState, useEffect } from "react";
 import { X, Tag, ArrowUpCircle, ArrowDownCircle, AlertCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
 
-export default function CategoryModal({
-    isOpen,
+const CategoryModalDialog = ({
     onClose,
     initialData = null,
     existingCategories = [],
     onSubmit,
     isLoading = false,
-}) {
+}) => {
     const isEdit = Boolean(initialData?.id);
 
-    const [name, setName] = useState("");
-    const [type, setType] = useState("EXPENSE");
+    const [name, setName] = useState(() => initialData?.name || "");
+    const [type, setType] = useState(() => initialData?.type || "EXPENSE");
     const [error, setError] = useState("");
-
-    // Initialize/reset form state whenever modal opens or initialData changes
-    useEffect(() => {
-        if (isOpen) {
-            setName(initialData?.name || "");
-            setType(initialData?.type || "EXPENSE");
-            setError("");
-        }
-    }, [isOpen, initialData]);
-
-    if (!isOpen) return null;
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        const trimmed = name.trim();
+        const trimmed = name?.trim?.() || "";
         if (!trimmed || trimmed.length < 2) {
             setError("Category name is required (2–100 characters)");
             return;
@@ -44,12 +32,12 @@ export default function CategoryModal({
         }
 
         // Case-insensitive duplicate check within same type
-        const duplicate = existingCategories.find(
+        const duplicate = existingCategories?.find(
             (c) =>
-                c.type === type &&
-                c.name &&
-                c.name.trim().toLowerCase() === trimmed.toLowerCase() &&
-                c.id !== initialData?.id
+                c?.type === type &&
+                c?.name &&
+                c?.name?.trim?.()?.toLowerCase?.() === trimmed.toLowerCase() &&
+                c?.id !== initialData?.id
         );
 
         if (duplicate) {
@@ -58,7 +46,7 @@ export default function CategoryModal({
         }
 
         setError("");
-        await onSubmit({
+        await onSubmit?.({
             name: trimmed,
             type,
         });
@@ -194,4 +182,28 @@ export default function CategoryModal({
             </div>
         </div>
     );
-}
+};
+
+const CategoryModal = ({
+    isOpen,
+    onClose,
+    initialData = null,
+    existingCategories = [],
+    onSubmit,
+    isLoading = false,
+}) => {
+    if (!isOpen) return null;
+
+    return (
+        <CategoryModalDialog
+            key={initialData?.id || "create-category-dialog"}
+            onClose={onClose}
+            initialData={initialData}
+            existingCategories={existingCategories}
+            onSubmit={onSubmit}
+            isLoading={isLoading}
+        />
+    );
+};
+
+export default CategoryModal;
